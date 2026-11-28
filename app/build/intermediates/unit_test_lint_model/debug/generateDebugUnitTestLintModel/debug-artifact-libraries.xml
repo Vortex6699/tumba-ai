@@ -739,6 +739,10 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
+      name="org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.9.0@jar"
+      jars="C:\Users\Acer\.gradle\caches\modules-2\files-2.1\org.jetbrains.kotlinx\kotlinx-coroutines-test-jvm\1.9.0\7227c0691a604e2b32f525b628014dda862d0eed\kotlinx-coroutines-test-jvm-1.9.0.jar"
+      resolved="org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:1.9.0"/>
+  <library
       name="androidx.datastore:datastore-core-okio-jvm:1.1.1@jar"
       jars="C:\Users\Acer\.gradle\caches\modules-2\files-2.1\androidx.datastore\datastore-core-okio-jvm\1.1.1\cba5887aaa9316d650b3ebc667243ed3a05f4407\datastore-core-okio-jvm-1.1.1.jar"
       resolved="androidx.datastore:datastore-core-okio-jvm:1.1.1"/>
@@ -1043,36 +1047,6 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.lifecycle:lifecycle-common-java8:2.8.7@jar"
-      jars="C:\Users\Acer\.gradle\caches\modules-2\files-2.1\androidx.lifecycle\lifecycle-common-java8\2.8.7\2ad14aed781c4a73ed4dbb421966d408a0a06686\lifecycle-common-java8-2.8.7.jar"
-      resolved="androidx.lifecycle:lifecycle-common-java8:2.8.7"/>
-  <library
-      name="androidx.lifecycle:lifecycle-process:2.8.7@aar"
-      jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\c59c397a3988f591fffff6a52a81caf4\transformed\lifecycle-process-2.8.7\jars\classes.jar"
-      resolved="androidx.lifecycle:lifecycle-process:2.8.7"
-      folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\c59c397a3988f591fffff6a52a81caf4\transformed\lifecycle-process-2.8.7"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
-      name="com.google.accompanist:accompanist-drawablepainter:0.32.0@aar"
-      jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\75c203f07330ea17248781fb1eac0073\transformed\accompanist-drawablepainter-0.32.0\jars\classes.jar"
-      resolved="com.google.accompanist:accompanist-drawablepainter:0.32.0"
-      folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\75c203f07330ea17248781fb1eac0073\transformed\accompanist-drawablepainter-0.32.0"
-      manifest="AndroidManifest.xml"
-      resFolder="res"
-      assetsFolder="assets"
-      lintJar="lint.jar"
-      publicResources="public.txt"
-      symbolFile="R.txt"
-      externalAnnotations="annotations.zip"
-      proguardRules="proguard.txt"/>
-  <library
       name="androidx.emoji2:emoji2-views-helper:1.3.0@aar"
       jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\f58cba630a09a271056bef737caee59d\transformed\emoji2-views-helper-1.3.0\jars\classes.jar"
       resolved="androidx.emoji2:emoji2-views-helper:1.3.0"
@@ -1090,6 +1064,19 @@
       jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\7a5e55ac5562ac488a6fd35b32960608\transformed\emoji2-1.3.0\jars\classes.jar;C:\Users\Acer\.gradle\caches\8.11.1\transforms\7a5e55ac5562ac488a6fd35b32960608\transformed\emoji2-1.3.0\jars\libs\repackaged.jar"
       resolved="androidx.emoji2:emoji2:1.3.0"
       folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\7a5e55ac5562ac488a6fd35b32960608\transformed\emoji2-1.3.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="androidx.customview:customview-poolingcontainer:1.0.0@aar"
+      jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\edfa0180daa754c8af57fe48bc49a60e\transformed\customview-poolingcontainer-1.0.0\jars\classes.jar"
+      resolved="androidx.customview:customview-poolingcontainer:1.0.0"
+      folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\edfa0180daa754c8af57fe48bc49a60e\transformed\customview-poolingcontainer-1.0.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"
@@ -1125,10 +1112,27 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
-      name="androidx.customview:customview-poolingcontainer:1.0.0@aar"
-      jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\edfa0180daa754c8af57fe48bc49a60e\transformed\customview-poolingcontainer-1.0.0\jars\classes.jar"
-      resolved="androidx.customview:customview-poolingcontainer:1.0.0"
-      folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\edfa0180daa754c8af57fe48bc49a60e\transformed\customview-poolingcontainer-1.0.0"
+      name="androidx.lifecycle:lifecycle-common-java8:2.8.7@jar"
+      jars="C:\Users\Acer\.gradle\caches\modules-2\files-2.1\androidx.lifecycle\lifecycle-common-java8\2.8.7\2ad14aed781c4a73ed4dbb421966d408a0a06686\lifecycle-common-java8-2.8.7.jar"
+      resolved="androidx.lifecycle:lifecycle-common-java8:2.8.7"/>
+  <library
+      name="androidx.lifecycle:lifecycle-process:2.8.7@aar"
+      jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\c59c397a3988f591fffff6a52a81caf4\transformed\lifecycle-process-2.8.7\jars\classes.jar"
+      resolved="androidx.lifecycle:lifecycle-process:2.8.7"
+      folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\c59c397a3988f591fffff6a52a81caf4\transformed\lifecycle-process-2.8.7"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
+      name="com.google.accompanist:accompanist-drawablepainter:0.32.0@aar"
+      jars="C:\Users\Acer\.gradle\caches\8.11.1\transforms\75c203f07330ea17248781fb1eac0073\transformed\accompanist-drawablepainter-0.32.0\jars\classes.jar"
+      resolved="com.google.accompanist:accompanist-drawablepainter:0.32.0"
+      folder="C:\Users\Acer\.gradle\caches\8.11.1\transforms\75c203f07330ea17248781fb1eac0073\transformed\accompanist-drawablepainter-0.32.0"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"

@@ -7,31 +7,29 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.tumba.ai.domain.model.ThemeMode
 
 private val DarkColors = darkColorScheme(
-    primary = TumbaAccent,
-    onPrimary = Color(0xFF140F24),
+    primary = TumbaSilver,
+    onPrimary = TumbaBlack,
     primaryContainer = TumbaSurfaceRaised,
     onPrimaryContainer = TumbaText,
-    secondary = TumbaAccentMint,
-    onSecondary = Color(0xFF06211C),
+    secondary = TumbaSilverDeep,
+    onSecondary = TumbaBlack,
     secondaryContainer = TumbaSurfaceRaised,
     onSecondaryContainer = TumbaText,
-    tertiary = TumbaAccentDeep,
-    onTertiary = TumbaText,
+    tertiary = TumbaSilver,
+    onTertiary = TumbaBlack,
     background = TumbaBlack,
     onBackground = TumbaText,
     surface = TumbaSurface,
     onSurface = TumbaText,
     surfaceVariant = TumbaSurfaceRaised,
     onSurfaceVariant = TumbaTextSecondary,
-    surfaceTint = TumbaAccent,
+    surfaceTint = TumbaSilver,
     surfaceDim = TumbaBlack,
     surfaceBright = TumbaSurfaceElevated,
     surfaceContainerLowest = TumbaBlack,
@@ -43,7 +41,7 @@ private val DarkColors = darkColorScheme(
     outlineVariant = TumbaOutlineSoft,
     error = TumbaError,
     onError = Color(0xFF2A0F10),
-    errorContainer = Color(0xFF2E1A1D),
+    errorContainer = Color(0xFF261A1A),
     onErrorContainer = TumbaError,
     inverseSurface = TumbaText,
     inverseOnSurface = TumbaBlack,
@@ -55,11 +53,11 @@ private val LightColors = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = PaperSurfaceRaised,
     onPrimaryContainer = PaperText,
-    secondary = PaperAccentMint,
+    secondary = PaperAccentDeep,
     onSecondary = Color.White,
     secondaryContainer = PaperSurfaceRaised,
     onSecondaryContainer = PaperText,
-    tertiary = PaperAccentDeep,
+    tertiary = PaperAccent,
     onTertiary = Color.White,
     background = PaperBackground,
     onBackground = PaperText,
@@ -69,8 +67,8 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = PaperTextSecondary,
     surfaceTint = PaperAccent,
     surfaceDim = PaperSurfaceRaised,
-    surfaceBright = PaperSurface,
-    surfaceContainerLowest = PaperSurface,
+    surfaceBright = PaperBackground,
+    surfaceContainerLowest = PaperBackground,
     surfaceContainerLow = PaperSurfaceLow,
     surfaceContainer = PaperSurface,
     surfaceContainerHigh = PaperSurfaceRaised,
@@ -79,30 +77,12 @@ private val LightColors = lightColorScheme(
     outlineVariant = PaperOutlineSoft,
     error = PaperError,
     onError = Color.White,
-    errorContainer = Color(0xFFF7E4E4),
+    errorContainer = Color(0xFFF7E7E7),
     onErrorContainer = PaperError,
     inverseSurface = PaperText,
     inverseOnSurface = PaperBackground,
     scrim = PaperText,
 )
-
-/** Theme-aware brand gradient: brighter iris on dark, deeper violet on light paper. */
-@Composable
-fun tumbaBrandGradient(): Brush {
-    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    return if (light) {
-        Brush.linearGradient(listOf(PaperAccentDeep, PaperAccent, PaperAccentMint))
-    } else {
-        TumbaBrandGradient
-    }
-}
-
-/** Content colour that stays readable on top of [tumbaBrandGradient]. */
-@Composable
-fun onBrandGradient(): Color {
-    val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    return if (light) Color.White else Color(0xFF100E18)
-}
 
 @Composable
 fun TumbaTheme(

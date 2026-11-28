@@ -685,24 +685,6 @@ private fun ModelRow(model: ModelInfo, selected: Boolean, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                contextWindowLabel(model.contextWindow)?.let { context ->
-                    Text(
-                        text = context,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = if (model.capabilities.supportsImages) {
-                        stringResource(R.string.models_vision)
-                    } else {
-                        stringResource(R.string.models_no_vision)
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
 
         if (selected) {

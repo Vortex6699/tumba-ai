@@ -10,6 +10,7 @@ import com.tumba.ai.domain.model.PendingAttachment
 data class ChatUiState(
     val conversationId: Long? = null,
     val title: String = "",
+    val pinned: Boolean = false,
     val messages: List<Message> = emptyList(),
     val input: String = "",
     val attachments: List<PendingAttachment> = emptyList(),
@@ -19,10 +20,10 @@ data class ChatUiState(
     val settings: AppSettings = AppSettings(),
     val hasApiKey: Boolean = true,
     val streamingMessageId: Long? = null,
-    val streamingText: String = "",
     val error: AiError? = null,
     val errorProviderId: String? = null,
     val noticeRes: Int? = null,
+    val availableModels: List<ModelInfo> = emptyList(),
 ) {
     val canSend: Boolean
         get() = !isStreaming && (input.isNotBlank() || attachments.isNotEmpty())

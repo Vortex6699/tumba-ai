@@ -11,6 +11,7 @@ sealed interface MarkdownBlock {
     data class BulletList(val items: List<String>) : MarkdownBlock
     data class NumberedList(val items: List<String>) : MarkdownBlock
     data class Quote(val text: String) : MarkdownBlock
+    data class Table(val headers: List<String>, val rows: List<List<String>>) : MarkdownBlock
     data object Divider : MarkdownBlock
 }
 
@@ -27,6 +28,15 @@ private val HEADING = Regex("^ {0,3}(#{1,6})\\s+(.*)$")
 private val BULLET = Regex("^\\s*[-*+]\\s+(.*)$")
 private val NUMBERED = Regex("^\\s*\\d+[.)]\\s+(.*)$")
 private val QUOTE = Regex("^\\s*>\\s?(.*)$")
+private val TABLE_RULE = Regex("^\\s*\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?\\s*$")
+
+/** Splits `| a | b |` into cells, tolerating missing edge pipes. */
+private fun tableCells(line: String): List<String> {
+    var value = line.trim()
+    if (value.startsWith("|")) value = value.substring(1)
+    if (value.endsWith("|")) value = value.dropLast(1)
+    return value.split('|').map { it.trim() }
+}
 
 fun parseMarkdown(source: String): List<MarkdownBlock> {
     val normalized = source.replace("\r\n", "\n").replace('\r', '\n')
@@ -75,6 +85,24 @@ fun parseMarkdown(source: String): List<MarkdownBlock> {
             trimmed == "---" || trimmed == "***" || trimmed == "___" -> {
                 flushParagraph()
                 blocks += MarkdownBlock.Divider
+            }
+
+            trimmed.contains('|') &&
+                index + 1 < lines.size &&
+                TABLE_RULE.matches(lines[index + 1]) -> {
+                flushParagraph()
+                val headers = tableCells(line)
+                index += 2
+                val rows = mutableListOf<List<String>>()
+                while (index < lines.size) {
+                    val row = lines[index]
+                    if (row.trim().isEmpty() || !row.contains('|')) break
+                    if (row.trim().startsWith("```")) break
+                    rows += tableCells(row)
+                    index += 1
+                }
+                blocks += MarkdownBlock.Table(headers, rows)
+                continue
             }
 
             BULLET.matches(line) -> {

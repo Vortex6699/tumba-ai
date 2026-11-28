@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TUMBA AI — logo render check</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; background: #0B0B0C; color: #F2F2F2;
+    font: 14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 32px;
+  }
+  h1 { font-size: 15px; letter-spacing: 3px; font-weight: 600; color: #929296; margin: 0 0 24px; }
+  .row { display: flex; align-items: flex-end; gap: 28px; flex-wrap: wrap; margin-bottom: 34px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .cap { font-size: 11px; letter-spacing: 1px; color: #929296; text-transform: uppercase; }
+  .tile { background: #0B0B0C; border: 1px solid rgba(255,255,255,.10); border-radius: 22%; }
+  .circle { clip-path: circle(50%); }
+  .squircle { clip-path: inset(0 round 28%); }
+  .card { background: #151517; border: 1px solid #2C2C31; border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
+  .word { font-size: 13px; letter-spacing: 3.4px; font-weight: 600; }
+  .ai { font-size: 10px; letter-spacing: 1.6px; color: #929296; }
+  .sub { font-size: 11px; color: #929296; }
+  .answer { display: flex; gap: 10px; align-items: flex-start; max-width: 520px; }
+  .bubble { color: #E8E8EA; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>TUMBA AI — BRAND MARK RENDER CHECK</h1>
+
+<div class="row">
+  <div class="cell">
+    <div class="tile" style="padding:0">
+      <svg width="260" height="260" viewBox="0 0 108 108" aria-label="TUMBA AI mark"></svg>
+    </div>
+    <span class="cap">Launcher 260</span>
+  </div>
+  <div class="cell">
+    <div class="tile" style="width:96px;height:96px;display:grid;place-items:center"><svg width="96" height="96" viewBox="0 0 108 108"></svg></div>
+    <span class="cap">96</span>
+  </div>
+  <div class="cell">
+    <div class="tile" style="width:48px;height:48px;display:grid;place-items:center"><svg width="48" height="48" viewBox="0 0 108 108"></svg></div>
+    <span class="cap">48</span>
+  </div>
+  <div class="cell">
+    <div class="tile" style="width:24px;height:24px;display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 108 108"></svg></div>
+    <span class="cap">24</span>
+  </div>
+</div>
+
+<div class="row">
+  <div class="cell">
+    <div class="tile circle" style="width:96px;height:96px;display:grid;place-items:center"><svg width="96" height="96" viewBox="0 0 108 108"></svg></div>
+    <span class="cap">Circle mask</span>
+  </div>
+  <div class="cell">
+    <div class="tile squircle" style="width:96px;height:96px;display:grid;place-items:center"><svg width="96" height="96" viewBox="0 0 108 108"></svg></div>
+    <span class="cap">Rounded mask</span>
+  </div>
+  <div class="cell" style="align-items:flex-start">
+    <div class="card"><svg width="20" height="20" viewBox="0 0 108 108"></svg><span class="word">TUMBA</span><span class="ai">AI</span></div>
+    <span class="cap">Top bar wordmark</span>
+  </div>
+  <div class="cell" style="align-items:flex-start">
+    <div class="answer">
+      <svg width="26" height="26" viewBox="0 0 108 108"></svg>
+      <div>
+        <div class="sub">TUMBA · API</div>
+        <div class="bubble">Answer avatar. The mark stays readable at 26&nbsp;px.</div>
+      </div>
+    </div>
+    <span class="cap">Assistant avatar</span>
+  </div>
+</div>
+
+<script>
+  const defs = `
+  <defs>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="24" y1="44" x2="84" y2="66">
+      <stop offset="0" stop-color="#F2F3F5" stop-opacity="0.45"/>
+      <stop offset="0.55" stop-color="#6E6F75" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="27" y1="67" x2="82" y2="49">
+      <stop offset="0" stop-color="#8E8F95"/>
+      <stop offset="0.45" stop-color="#F6F7F9"/>
+      <stop offset="1" stop-color="#C6C7CB"/>
+    </linearGradient>
+    <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="32" y1="33" x2="72" y2="45">
+      <stop offset="0" stop-color="#FBFBFC"/>
+      <stop offset="0.42" stop-color="#D9DADF"/>
+      <stop offset="1" stop-color="#B6B7BC"/>
+    </linearGradient>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="48" y1="44" x2="59" y2="80">
+      <stop offset="0" stop-color="#EFEFF2"/>
+      <stop offset="0.5" stop-color="#BEBFC4"/>
+      <stop offset="1" stop-color="#9A9BA1"/>
+    </linearGradient>
+  </defs>`;
+
+  const art = `
+    <g transform="rotate(-28 54 56)">
+      <path d="M23,56 A31,11.5 0 0 1 85,56" fill="none" stroke="url(#back)" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <path d="M30,33 L79,33 L72,44 L37,44 Z" fill="url(#bar)"/>
+    <path d="M47,44 L61,44 L57,73 L45,80 Z" fill="url(#stem)"/>
+    <path d="M33,34.6 L76,34.6" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1.1" stroke-linecap="round"/>
+    <g transform="rotate(-28 54 56)">
+      <path d="M23,56 A31,11.5 0 0 0 85,56" fill="none" stroke="url(#front)" stroke-width="2.4" stroke-linecap="round"/>
+    </g>`;
+
+  document.querySelectorAll('svg').forEach((svg) => {
+    svg.innerHTML = defs + art;
+  });
+</script>
+</body>
+</html>

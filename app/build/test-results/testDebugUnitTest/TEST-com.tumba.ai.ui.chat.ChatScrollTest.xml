@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tumba.ai.ui.chat.ChatScrollTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-28T11:21:27" hostname="DESKTOP-F39TBTS" time="0.001">
+  <properties/>
+  <testcase name="fullyVisibleTailDoesNotScroll" classname="com.tumba.ai.ui.chat.ChatScrollTest" time="0.0"/>
+  <testcase name="bottomContentPaddingIsExcludedFromTheViewport" classname="com.tumba.ai.ui.chat.ChatScrollTest" time="0.0"/>
+  <testcase name="noFollowWhenTheTailIsNotTheLastVisibleItem" classname="com.tumba.ai.ui.chat.ChatScrollTest" time="0.0"/>
+  <testcase name="tailItemBelowViewportReturnsExactOverflow" classname="com.tumba.ai.ui.chat.ChatScrollTest" time="0.0"/>
+  <testcase name="emptyListNeverScrolls" classname="com.tumba.ai.ui.chat.ChatScrollTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

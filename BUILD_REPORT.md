@@ -1,22 +1,22 @@
-# TUMBA AI вЂ” Build & Verification Report
+# TUMBA AI — Build & Verification Report
 
-**Date:** 2026-11-13 (Europe/Kiev)
+**Date:** 2026-11-24 (Europe/Kiev) · **Updated:** 2026-11-28 (message-flicker root cause fix)
 **Project:** `tumba-ai/`
-**Package:** `com.tumba.ai` В· **Version:** 1.2.0 (versionCode 5)
+**Package:** `com.tumba.ai` · **Version:** 1.3.0 (versionCode 7)
 
 ## Environment
 
 | Item | Value |
 | --- | --- |
 | OS | Windows 11 amd64 (sandboxed workspace) |
-| JDK | Microsoft OpenJDK 17.0.21.0.2 LTS (build) В· Temurin 21 used by the portable installer |
+| JDK | Microsoft OpenJDK 17.0.21 LTS (build) · Temurin 21 used by the portable installer |
 | Gradle | 8.11.1 (wrapper included and verified) |
 | Android Gradle Plugin | 8.7.3 |
 | Kotlin | 2.0.21 (Compose compiler plugin, kotlinx.serialization) |
 | KSP / Hilt / Room | 2.0.21-1.0.28 / 2.52 / 2.6.1 |
 | Android SDK | Platform 35, Build Tools 35.0.0, platform-tools |
 | NDK / CMake | 27.0.12077973 / 3.22.1 (installed for the native engine) |
-| SDK levels | min 26 В· target 35 В· compile 35 |
+| SDK levels | min 26 · target 35 · compile 35 |
 | ABIs | `arm64-v8a`, `x86_64` (`abiFilters`) |
 
 The environment had no preinstalled JDK or Android SDK; both were bootstrapped inside the
@@ -27,8 +27,14 @@ the checked-in Gradle wrapper.
 
 ```bash
 gradlew.bat testDebugUnitTest assembleDebug assembleRelease lintDebug --console=plain
-powershell -ExecutionPolicy Bypass -File install.ps1 -SkipBuild
-powershell -ExecutionPolicy Bypass -File install.ps1        # full path: JDK/SDK detect + build + adb
+
+apksigner sign --ks %USERPROFILE%\.android\debug.keystore \
+  --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android \
+  --out dist/tumba-ai-1.3.0.apk app/build/outputs/apk/release/app-release-unsigned.apk
+
+apksigner verify --verbose --print-certs dist/tumba-ai-1.3.0.apk
+aapt2 dump badging dist/tumba-ai-1.3.0.apk
+zipalign -c -P 16 -v 4 dist/tumba-ai-1.3.0.apk
 ```
 
 Two sandbox-specific settings remain in `gradle.properties` (`org.gradle.native=false`,
@@ -41,251 +47,251 @@ connections. They do not change app behaviour.
 | --- | --- |
 | `assembleDebug` | **SUCCESS** |
 | `assembleRelease` | **SUCCESS** (unsigned, R8/minify disabled) |
-| `testDebugUnitTest` | **35/35 passed**, 0 failures (7 suites) |
-| `lintDebug` | **SUCCESS**, 0 errors (72 warnings, see below) |
-| Android resources / manifest | Linked successfully; EN + UK parity kept |
-| Room schema export | `schemas/.../1.json` and `2.json` present |
-| One-command installers | `install.ps1` verified end-to-end up to the device step |
-| APK signature | Debug certificate, installable with `adb install -r -d` |
+| `testDebugUnitTest` | **48/48 passed**, 0 failures (9 suites) |
+| `lintDebug` | **SUCCESS**, 0 errors (78 warnings) |
+| Android resources / manifest | Linked successfully; EN + UK parity 295/295 |
+| Room schema export | Unchanged: `schemas/.../1.json` and `2.json` |
+| APK signature | Debug certificate, schemes v2 + v3 — `apksigner verify` passes |
 | Native engine in APK | `libtumba_llama.so` present for `arm64-v8a` and `x86_64` |
+| 16 KB page alignment | `zipalign -c -P 16` reports all libraries OK |
+| APK identity | `versionName='1.3.0'`, `versionCode='7'`, `minSdk 26`, `targetSdk 35` |
 
-### Unit tests (35)
+### Unit tests (48)
 
 | Suite | Tests |
 | --- | --- |
-| `MarkdownParserTest` | 6 |
+| `MarkdownParserTest` (headings, lists, quotes, divider, **tables**, inline) | 7 |
 | `SseAccumulatorTest` | 5 |
-| `ProviderParsingTest` (incl. 404 в†’ model-not-found) | 6 |
+| `ProviderParsingTest` (incl. 404 → model-not-found) | 6 |
 | `OpenAICompatibleProviderTest` (MockWebServer, real OkHttp + SSE) | 4 |
 | `ModelCatalogTest` (incl. retired-model normalisation) | 5 |
 | `GeminiModelParserTest` (models.list filtering/metadata) | 4 |
 | `LocalModelCatalogTest` (download catalogue invariants) | 5 |
+| `ChatInitializationTest` (state restoration, send/stop/regenerate wiring, streaming isolation) | 7 |
+| `ChatScrollTest` (tail-follow overflow maths, content-padding, user-scrolled-up guard) | 5 |
 
 The provider test exercises: request path (`/v1/chat/completions`), `Bearer` auth header,
-streamed deltas, usage parsing, image data-URL payload, vision-capability rejection and 401 в†’
-invalid-key mapping. Gemini discovery parsing is covered separately with synthetic
+streamed deltas, usage parsing, image data-URL payload, vision-capability rejection and
+401 → invalid-key mapping. Gemini discovery parsing is covered separately with synthetic
 `models.list` payloads. `LocalModelCatalogTest` guards the curated download list (unique IDs,
 HTTPS `.gguf` URLs, plausible sizes, lookup by ID).
-
-## What changed in 1.2.0
-
-Design-only release. No changes to the AI engine, providers, storage, crypto or networking вЂ”
-only Compose UI, navigation and strings.
-
-1. **Chat is now the whole screen.** The bottom navigation bar is gone. The chat header holds
-   only: menu button (opens history), centred conversation title with the active model name
-   underneath (tap opens Settings), new-chat button, and an overflow menu with rename/delete.
-   The wordmark chip and the model chip were removed from the header.
-2. **History moved into a left drawer.** `ConversationDrawer` replaces the old History screen
-   (`HistoryScreen.kt` deleted, `HistoryViewModel` reused unchanged): new-chat button, search
-   field, pinned/today/yesterday/previous-7-days/older groups, per-row pin, rename and delete,
-   selected-row highlight, and a Settings link in the footer. Swipe-to-open works on the chat
-   route; system back closes the drawer.
-3. **Everything model-related moved into Settings.** Settings now starts with two link cards вЂ”
-   **Models** (cloud providers, API keys, custom endpoints, local models) and **Local models** вЂ”
-   and both screens use a back arrow instead of a Settings gear. The chat empty state's setup
-   cards route to Settings.
-4. **Cleaner messages.** Removed the per-message avatars, the "TUMBA" label, timestamps and the
-   user-message copy row; assistant copy/regenerate actions stay.
-5. **Empty state** is centred: wordmark, headline, subtitle and suggestion chips in a FlowRow.
-6. **Version bumped to 1.2.0 / versionCode 5** (debug signing certificate unchanged from 1.1.0,
-   so `adb install -r` upgrades in place).
-
-EN/UK string parity is 276/276; `lintDebug` reports 0 errors (72 warnings, all pre-existing
-style/dependency suggestions).
-
-## What changed in 1.1.1
-
-### Reported problem
-
-> "I downloaded the local engine, selected it, and the answer is the error *local engine
-> unavailable*."
-
-Cause: `dist/tumba-ai-1.1.0.apk` was built **without** `lib/arm64-v8a/libtumba_llama.so`.
-`System.loadLibrary("tumba_llama")` therefore threw `UnsatisfiedLinkError`, the engine
-reported `LocalEngineStatus.Unavailable`, and the UI showed the generic message with no way
-to tell "library missing" from "device ABI unsupported".
-
-### Fix
-
-1. **The library is now actually built and packaged.** `tools/build-native` was run for both
-   supported ABIs and the stripped output was placed in `app/src/main/jniLibs/`:
-   - `arm64-v8a/libtumba_llama.so` вЂ” 6,600,224 bytes, ELF64 AArch64, `DYN`
-   - `x86_64/libtumba_llama.so` вЂ” 7,247,624 bytes, ELF64 x86-64, `DYN`
-
-   `llvm-readelf` shows only platform dependencies (`liblog`, `libandroid`, `libm`, `libdl`,
-   `libc`) and `llvm-nm -D` lists `JNI_OnLoad` plus all
-   `Java_com_tumba_ai_data_ai_local_LlamaCppEngine_*` entry points, so the library is
-   loadable by this exact Kotlin package/class.
-2. **Gradle keeps the prebuilt untouched.** `packaging.jniLibs.keepDebugSymbols` includes
-   `**/libtumba_llama.so`, so AGP's `stripDebugDebugSymbols` does not rewrite (or damage) the
-   already-stripped library and assembling never needs an NDK.
-3. **The error is now self-diagnosing.** `AiError.LocalEngineUnavailable` became
-   `data class LocalEngineUnavailable(detail: String?)`; `LlamaCppEngine.detect()` reports
-   - the device ABIs (`Build.SUPPORTED_ABIS`),
-   - which ABI folders inside the installed APK actually carry `libtumba_llama.so` (read
-    from the APK zip, because the manifest has `extractNativeLibs=false` and
-    `nativeLibraryDir` stays empty),
-   - the `UnsatisfiedLinkError` message.
-
-   The new string `error_local_engine_detail` ("On-device engine is unavailable: %1$s" /
-   "Р›РѕРєР°Р»СЊРЅРёР№ СЂСѓС€С–Р№ РЅРµРґРѕСЃС‚СѓРїРЅРёР№: %1$s") is used by the chat banner, the connection test and
-   the models screen, in both locales.
-4. **Version bumped to 1.1.1 / versionCode 4** so the fix installs over 1.1.0 with
-   `adb install -r`.
-
-### Verifying the packaged APK
-
-```text
-lib/arm64-v8a/libtumba_llama.so   6,600,224
-lib/x86_64/libtumba_llama.so      7,247,624
-aapt2 dump badging: versionCode='4' versionName='1.1.1'
-```
-
-## What changed in 1.1.0
-
-### Local AI (real llama.cpp engine)
-
-- New JNI bridge `app/src/main/cpp/tumba_llama.cpp`:
-  - loads the GGUF model once and keeps it mapped (`LLAMA_LOAD_MODE_MMAP`);
-  - renders the prompt with the model's own chat template (`llama_chat_apply_template`),
-    falling back to ChatML only when the model ships none;
-  - samples with a top-k / top-p / temperature / repeat-penalty chain, or greedy when
-    `temperature <= 0`;
-  - streams UTF-8-safe token pieces through a `TokenCallback` and polls `isCancelled()`
-    between tokens, so Stop returns within one token;
-  - truncates over-long prompts from the oldest tokens and logs it;
-  - releases everything through RAII guards on every exit path.
-- `LlamaCppEngine` (Kotlin) keeps the model handle across requests, serializes generation,
-  exposes `unload()` and reports `LocalEngineStatus.Unavailable` when the shared library is
-  missing вЂ” no fabricated output in any path.
-- `TumbaApplication` unloads the model on `onTrimMemory(RUNNING_LOW)` / `onLowMemory()`.
-- `LocalProvider` now forwards the structured conversation and rejects image attachments with
-  a localized error.
-- `CMakeLists.txt` builds `libtumba_llama.so` from a pinned llama.cpp v0.9.0 checkout with
-  tests/examples/server/tools/common disabled and OpenMP/Vulkan/CUDA/Metal off.
-
-### Model downloads
-
-- Curated catalogue (`LocalModelCatalog`): Qwen2.5 0.5B / 1.5B / 3B Instruct and
-  Llama 3.2 1B Instruct, Q4_K_M, with verified sizes.
-- Resumable downloader (`LocalModelRepositoryImpl.downloadModel`): HTTP `Range` resume from a
-  `.part` file, automatic restart when the server ignores the range (416), free-space check,
-  GGUF magic validation, atomic rename, progress throttled to 5 Hz, cancellation discards the
-  partial file only after the writer has stopped.
-- Compose `DownloadsCard`: per-model size/quantization, RAM-fit warning, progress bar and
-  cancel; the first downloaded model becomes active automatically.
-- All new strings exist in English and Ukrainian.
-
-### Automatic installation
-
-- `install.ps1` (+ `install.bat`) and `install.sh`:
-  - locate or download a JDK 17+ (portable Temurin 21 in `%LOCALAPPDATA%\TumbaAI\jdk`),
-  - locate or install the Android SDK (cmdline-tools, platform 35, build-tools 35.0.0,
-    platform-tools) and accept licences non-interactively,
-  - write `local.properties`,
-  - build the APK with the wrapper,
-  - build the native engine automatically when the NDK is present and no `libtumba_llama.so`
-    exists (`-LocalAi` / `--local-ai` installs the NDK on demand),
-  - install with `adb install -r -d` and launch the app.
-  A failed native build is **non-fatal** unless local AI was explicitly requested, so
-  one-command install still produces a working cloud-capable APK.
-- `tools/build-native.ps1` / `.sh` fetch llama.cpp, add the SDK's Ninja to `PATH` and pass
-  `CMAKE_MAKE_PROGRAM`, then strip the library into `app/src/main/jniLibs/<abi>/`.
-
-## Native engine: how it was built and verified
-
-The C++ bridge was first syntax-checked against the real llama.cpp headers, then **fully
-compiled and linked** for both ABIs with NDK 27.0.12077973 / CMake 3.22.1, Release, no
-OpenMP/Vulkan/CUDA/Metal:
-
-```powershell
-cmake -S app/src/main/cpp -B build/native/arm64-v8a -G Ninja `
-  -DCMAKE_TOOLCHAIN_FILE=<ndk>/build/cmake/android.toolchain.cmake `
-  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DCMAKE_BUILD_TYPE=Release `
-  -DLLAMA_CPP_DIR=<repo>/app/src/main/cpp/llama.cpp `
-  -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=<repo>/app/src/main/jniLibs/arm64-v8a
-cmake --build build/native/arm64-v8a --target tumba_llama --parallel 8   # 77/77 steps, exit 0
-llvm-strip --strip-unneeded app/src/main/jniLibs/arm64-v8a/libtumba_llama.so
-```
-
-The same steps produced the `x86_64` library. Verification of the output:
-
-| Check | `arm64-v8a` | `x86_64` |
-| --- | --- | --- |
-| Size after strip | 6,600,224 bytes | 7,247,624 bytes |
-| ELF class/type | ELF64 `DYN` | ELF64 `DYN` |
-| Machine | AArch64 | Advanced Micro Devices X86-64 |
-| `NEEDED` | `liblog`, `libandroid`, `libm`, `libdl`, `libc` | same |
-| Exports | `JNI_OnLoad`, `Java_com_tumba_ai_data_ai_local_LlamaCppEngine_native{Version,LoadModel,Generate,FreeModel,ContextSize}` | same |
-| Inside APK | `lib/arm64-v8a/libtumba_llama.so` | `lib/x86_64/libtumba_llama.so` |
-
-Note on this sandbox: executables started from the agent workspace cannot create files
-(`clang.exe: unable to open output file ...: Permission denied`). Copying the NDK/CMake to
-`%LOCALAPPDATA%\TumbaAI\` resolved it; this is a sandbox restriction, not a project issue.
-AGP's own `stripDebugDebugSymbols` still hits it for third-party `.so` files in this
-environment, which is harmless (those libraries are packaged as-is) and does not affect
-`libtumba_llama.so` thanks to `keepDebugSymbols`.
-
-## Installer verification
-
-`install.ps1 -SkipBuild` completed successfully in this environment:
-
-1. detected `C:\Program Files\Microsoft\jdk-17.0.21.21-hotspot`;
-2. reused the SDK from `local.properties` and rewrote the file;
-3. found the committed native library for both ABIs and skipped the native build;
-4. located the debug APK and started ADB.
-
-The portable JDK path was also exercised: the installer downloaded and extracted Temurin 21
-to `%LOCALAPPDATA%\TumbaAI\jdk` and later accepted it via `-JdkHome`.
-
-The only failure is environmental: `adb` cannot create its log in `%TEMP%`
-(`Permission denied` in the sandbox), so no device was ever listed. The script detects this,
-prints the "No device detected" instructions and exits with code 0 instead of failing.
 
 ## Artifacts
 
 | Artifact | Path | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Installable debug APK | `dist/tumba-ai-1.2.0.apk` | 33,496,455 bytes | `F50ADB993F130ADED9D918C815D3EF2C0EF9E71852D6CB781AE909DA593B5BA8` |
-| Unsigned release APK | `app/build/outputs/apk/release/app-release-unsigned.apk` | 26,795,964 bytes | `2DE57ABAC580B97FB689C53E10F24591786C1EEE1B0BB04DBCA292F0C38605E5` |
+| Installable APK (debug-signed) | `dist/tumba-ai-1.3.0.apk` | 26,882,463 bytes | `015522259B6A7B4B8B42EA5E8A4F582EDA0385860925120720CDEC9DDFB00546` |
+| Unsigned release APK | `dist/tumba-ai-1.3.0-unsigned.apk` | 26,837,096 bytes | `25A64F077F9A395E2FECDE131F427AC99662817AA8AD15A0471FF8797DACEF6B` |
 
-`aapt2 dump badging` confirms: package `com.tumba.ai`, versionName `1.2.0`, versionCode 5,
-minSdk 26, targetSdk 35. The APK contains two 64-bit ABIs with `libtumba_llama.so` in each
-and no model weights. `zipalign -c -P 16` reports both libraries 16 KB-page aligned
-(required on Android 15 devices with 16 KB pages), and `apksigner verify` passes with the
-same debug certificate as 1.1.0/1.1.1, so `adb install -r` upgrades in place.
+The installable APK is the release build (non-debuggable, optimized resources) signed with the
+same debug keystore as 1.1.0–1.2.1:
+
+```text
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256: 772b39d4eec25b10767a3f5af931c2e0e776ec3441343957ca9d8db3f6a2806d
+Verified using v2 scheme: true
+Verified using v3 scheme: true
+```
+
+`aapt2 dump badging` confirms: package `com.tumba.ai`, label `TUMBA AI` (also `uk`),
+versionName `1.3.0`, versionCode 7, locales `--_--`, `uk`, native code `arm64-v8a`, `x86_64`,
+launcher icon `res/IG.xml` (the obfuscated adaptive-icon XML). The APK contains no model
+weights.
+
+## What changed in 1.3.0
+
+Design-only release. The AI engine, providers, storage schema, crypto and networking were not
+modified; only Compose UI, navigation, resources and small view-model helpers.
+
+### 1. Black & Silver identity
+
+- `theme/Color.kt`: graphite/near-black dark palette (`#0B0B0C`, `#151517`, `#1D1D20`,
+  `#F2F2F2`, `#929296`, `#BFC0C4`) plus a monochrome paper palette for the light theme.
+- `theme/Theme.kt`: dark and light Material 3 schemes on the new tokens, dark theme as the
+  default (`ThemeMode.DARK`, with `fromStorage` fallback), system-bar icon appearance follows
+  the selected theme. Brand-gradient helpers were removed from the chrome.
+- `theme/Type.kt`: Claude-like type scale with a dedicated monospace style for code.
+- Light theme launch window fixed: `values/colors.xml` is white, `values-night/colors.xml`
+  stays `#0B0B0C`, and `values/themes.xml` uses dark system-bar icons.
+
+### 2. Logo and launcher icon
+
+- New vector mark `drawable/ic_tumba_mark.xml`: upright geometric "T" crossed by a tilted
+  orbital ring; the ring is split into a back arc, the letter, and a front arc so it passes
+  behind and in front of the T. Brushed-silver gradients and a polished top-edge highlight.
+- `drawable/ic_launcher_foreground.xml` (same artwork inside the 66 dp safe zone) and
+  `drawable/ic_launcher_monochrome.xml` (ring behind the T so the silhouette stays readable).
+- Adaptive icons: `mipmap-anydpi` and `mipmap-anydpi-v33` (regular + round), background
+  `#0B0B0C`. Legacy PNG icons were deleted.
+- The mark is used in the chat header, as the assistant avatar, in the drawer, and as the
+  wordmark in Settings.
+- Render check performed in Chromium via `tools/logo-preview/preview.html` at 260/96/48/24 px,
+  under circle and rounded-square masks; the letter is vertical in every size.
+
+### 3. Chat screen
+
+- Slim header: drawer button, small mark, conversation title with the active model name
+  underneath (tap opens the model picker), new chat, and overflow menu with **rename,
+  pin/unpin, share, delete**.
+- Empty state: centred greeting "How can I help?" / «Чим я можу допомогти?», subtitle,
+  setup card when no model or key is configured, and compact suggestion chips in a `FlowRow`.
+- Composer: large rounded field, attachment button, multiline text (up to 6 lines),
+  send button that becomes Stop while generating, attachment thumbnails with remove.
+- Model picker: `ModalBottomSheet` fed by `ChatViewModel.availableModels`, names only,
+  check mark on the active model, link to model management. Selecting a model writes
+  `ActiveModel` through the existing settings repository.
+- API errors: snackbar notices plus a compact in-chat card with a short description, the
+  technical cause when available (truncated, no stack traces), Retry and dismiss.
+- Message list: light item animation, auto-scroll while streaming when the user is at the
+  bottom (paced to one scroll per drawn frame), image preview dialog.
+
+### 4. Messages and Markdown
+
+- User messages: compact right-aligned graphite bubbles, attachment strip, copy and edit.
+- Assistant messages: TUMBA avatar, `API` / `LOCAL` provenance badge, rich Markdown,
+  Claude-style generating dots, and a compact action row: copy, thumbs up/down, share,
+  regenerate. Ratings persist locally in `SharedPreferences`
+  (`MessageFeedback.kt`) — no Room schema change.
+- Editing a user message rewrites it, removes the messages that followed, and regenerates.
+- Markdown: added table parsing (`MarkdownBlock.Table`) and a table renderer with horizontal
+  scrolling; code blocks keep the language label, copy action, monospace text and horizontal
+  scrolling.
+
+### 5. History drawer
+
+- New chat, search (titles and message text via SQL `LIKE`), pinned section, date groups
+  (today, yesterday, previous 7 days, older), selected-row highlight, settings footer.
+- Per-chat menu: pin/unpin, rename, share, delete. Sharing builds a plain-text transcript in
+  `ui/util/Transcript.kt`, reused by the chat header and the drawer.
+- Adaptive width (`widthIn(max = 322.dp)`), solid silver accents instead of gradients.
+
+### 6. Settings and models
+
+- Settings reorganised into five sections: **API & providers**, **Local models**,
+  **Generation parameters**, **Appearance**, **App info**, plus the existing data/privacy card.
+- API keys, providers, system prompt, temperature, context window, streaming, theme and
+  language remain unchanged functionally.
+- Model lists show names only; technical metadata was removed from rows.
+
+### 7. Localization and versioning
+
+- 19 new EN/UK strings (greeting, chips, model picker, edit/resend, feedback, share, error
+  card, settings sections); parity is 295/295.
+- Version bumped to 1.3.0 / versionCode 7 so the build installs over 1.2.x.
+
+### 8. Streaming flicker — root cause and fix (post-build, revised 2026-11-28)
+
+The 1.3.0 state-isolation work (separate `streamingText`, 33 ms UI throttle, conflated
+`snapshotFlow`) removed the *recomposition* of the whole screen, but the reported flicker of
+**both** user and AI bubbles during LOCAL generation remained. The remaining cause was in the
+lazy-list animation machinery, confirmed against the Compose Foundation 1.7.5 sources
+(`LazyListState.kt`, `LazyLayoutItemAnimator.kt`, `LazyLayoutItemAnimation.kt`):
+
+1. The tail-follow effect called `listState.scrollToItem(lastIndex)` after every frame's
+   streamed delta. `scrollToItem` routes to `snapToItemIndexInternal`, which compares the
+   requested index with the current `scrollPosition.index` (the first visible item) and calls
+   `itemAnimator.reset()` whenever they differ. Requesting the *last* index almost always
+   differs, so the animator was reset on every streaming frame.
+2. `reset()` calls `release()` on every item animation and clears `keyToItemInfoMap`; the next
+   measure therefore builds fresh `ItemInfo`s and, because `animateItem()` was on every bubble,
+   `animateAppearance()` ran for **all visible items**. That method unconditionally sets
+   `layer.alpha = 0f` and animates back to 1 with `spring(StiffnessMediumLow)`.
+3. Resetting again on the following frame restarted the fade from 0, so every visible bubble —
+   the user's question and all earlier answers — was held in a dimmed alpha instead of settling.
+   That is the flicker the device showed; it was never limited to the streaming bubble.
+
+Fix:
+
+- The live text still lives in `ChatViewModel.streamingText`, coalesced to ~30 fps, out of
+  `ChatUiState`; persistence keeps its 450 ms cadence and the final text is flushed in the same
+  state change that clears the override (`applyAssistantResult`).
+- Tail-follow now measures the real overflow (`ChatScroll.tailOverflowPx`) and calls
+  `listState.scrollBy(overflow)`. A raw scroll never touches `snapToItemIndexInternal`, so it
+  cannot reset the item animator, and it keeps the **bottom** of a long answer in view instead
+  of pinning the last item's top. The effect still runs at most once per drawn frame and does
+  nothing when the user has scrolled away from the tail.
+- `Modifier.animateItem()` was removed from the message list entirely, so no item carries
+  list-wide appearance/placement animations. New messages keep their fade-in through a
+  per-item `Animatable` alpha keyed by message id and `graphicsLayer`; ids are recorded in a
+  `remember`ed set so a re-measure, scroll or recomposition can never replay the fade.
+- `Message` is now `@Immutable` (all fields `val`, attachment lists are always replaced, never
+  mutated in place), so bubbles can be skipped while Room re-emits the same rows every 450 ms.
+- Scrolling on append (first load, bulk change, one appended message) keeps using
+  `scrollToItem`/`animateScrollToItem`, but it is now harmless: no bubble has a lazy-item
+  animation left to reset, and the item fade is independent of the animator.
+- Regression tests: `ChatScrollTest` (5 tests) covers the overflow maths, bottom content
+  padding, the scrolled-up guard and the empty list; `ChatInitializationTest` still asserts a
+  streamed delta changes only `streamingText` and leaves the `ChatUiState` instance untouched.
 
 ## What is verified
 
 - Full Kotlin/Java compilation, KSP processing, Hilt graph, Room DAO queries, resource linking
   for both locales.
-- 35 JVM tests, including a real OkHttp/SSE pipeline against MockWebServer.
-- Native engine compiled, linked and stripped for `arm64-v8a` and `x86_64`; ELF type,
-  dependencies and JNI exports inspected; both libraries present inside the APK.
-- Download catalogue invariants and the URL/size values (verified with HTTP HEAD earlier).
-- APK packaging and debug signing; installer flow up to the device step.
+- 48 JVM tests, including a real OkHttp/SSE pipeline against MockWebServer, the streaming-state
+  isolation regression test and the new tail-follow scroll tests.
+- Native engine libraries present for `arm64-v8a` and `x86_64` inside the signed APK, with
+  16 KB page alignment.
+- APK identity, icon resources (`drawable/ic_tumba_mark`, `drawable/ic_launcher_foreground`,
+  `drawable/ic_launcher_monochrome`, `mipmap/ic_launcher*`) and debug signature verified with
+  `aapt2`, `apksigner` and `zipalign`.
+- Brand mark rendered and inspected visually at launcher, header and avatar sizes.
 
 ## What is **not** verified (honest limits)
 
 1. **No device or emulator run.** UI behaviour, navigation, IME insets, SAF pickers, Keystore
    encryption, process-death restoration and actual token streaming on a phone were not
-   exercised at runtime.
+   exercised at runtime (no `adb` device in this environment). **The streaming-flicker fix in
+   section 8 was validated against the Compose Foundation sources and by unit tests, but still
+   needs a hands-on check on a device** (`adb install -r dist/tumba-ai-1.3.0.apk`, then generate
+   short and long LOCAL answers and scroll during generation in both themes).
 2. **The native library was never executed here.** It links and exports the expected JNI
-   symbols, but no device/emulator loaded it, so actual model loading and token generation
-   still need a runtime check on a phone (`adb install -r dist/tumba-ai-1.2.0.apk`).
+   symbols, but actual model loading and token generation still need a runtime check
+   (`adb install -r dist/tumba-ai-1.3.0.apk`).
 3. **No live provider calls.** No API keys were available; Gemini/DeepSeek/custom HTTP+SSE is
    mock-tested, not exercised against the real services.
-4. **No full model download was executed here.** The four catalogue URLs return HTTP 200 with
-   the expected `Content-Length`, but a 0.5вЂ“2 GB transfer and its resume path were not run.
+4. **No full model download was executed here.** The catalogue URLs return HTTP 200 with the
+   expected `Content-Length`, but a 0.5–2 GB transfer and its resume path were not run.
 5. **Instrumented tests** are not included (no emulator).
-6. **The v1 в†’ v2 migration** was not executed against a real v1 database; it is covered by
+6. **The v1 → v2 migration** was not executed against a real v1 database; it is covered by
    Room schema export and code review.
-7. **Release APK is unsigned.** Sign it with a production keystore before distribution.
+7. **The shipped APK uses the debug certificate.** It installs over previous debug-signed
+   builds; Play distribution needs a production keystore.
 
 ## Lint
 
-`lintDebug`: **0 errors and 72 warnings**. The dominant categories are unused strings kept for
-future screens, `PluralsCandidate`, `MonochromeLauncherIcon` (lint does not see the `-v33`
-variants) and a `UsableSpace` suggestion. No dependency-version or API-level errors remain.
-`lintVitalRelease` runs as part of `assembleRelease`.
+`lintDebug`: **0 errors and 78 warnings**. The dominant categories are unused strings kept for
+future screens, `PluralsCandidate` and a `UsableSpace` suggestion. No API-level or
+dependency-version errors remain. `lintVitalRelease` runs as part of `assembleRelease`.
+
+## Earlier releases
+
+### 1.2.1 / 1.2.0
+
+Design-only releases that moved chat to a full-screen layout with a history drawer, moved all
+model management into Settings, simplified message bubbles and added the first Black & Silver
+theme pass. Version 1.2.1 carried the same redesign with versionCode 6.
+
+### 1.1.1 — local engine fix
+
+`dist/tumba-ai-1.1.0.apk` was built without `libtumba_llama.so`, so `System.loadLibrary` failed
+and the engine reported "unavailable". Fixes:
+
+- the library is built and packaged for `arm64-v8a` (6,600,224 bytes) and `x86_64`
+  (7,247,624 bytes);
+- `packaging.jniLibs.keepDebugSymbols` keeps the prebuilt untouched, so assembling never needs
+  an NDK;
+- `AiError.LocalEngineUnavailable(detail)` now reports device ABIs, which ABI folders inside the
+  installed APK carry the library, and the `UnsatisfiedLinkError` message;
+- versionCode 4.
+
+### 1.1.0 — local AI and downloads
+
+- JNI bridge `app/src/main/cpp/tumba_llama.cpp`: mmap model load, chat template from the model,
+  top-k/top-p/temperature/repeat-penalty sampling, UTF-8-safe streaming, cancellation between
+  tokens, prompt truncation, RAII cleanup.
+- `LlamaCppEngine` keeps the model handle across requests, serialises generation, exposes
+  `unload()` and reports `LocalEngineStatus.Unavailable` when the library is missing.
+- Curated GGUF catalogue (Qwen 2.5 0.5B/1.5B/3B, Llama 3.2 1B, Q4_K_M) with resumable
+  downloads, free-space checks, GGUF magic validation and atomic rename.
+- One-command installers (`install.ps1` / `.bat` / `.sh`) that bootstrap JDK + SDK, build the
+  APK, optionally build the native engine, install and launch.

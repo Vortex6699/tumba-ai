@@ -8,7 +8,7 @@ enum class ThemeMode {
 
     companion object {
         fun fromStorage(value: String?): ThemeMode =
-            entries.firstOrNull { it.name == value } ?: SYSTEM
+            entries.firstOrNull { it.name == value } ?: DARK
     }
 }
 
@@ -28,7 +28,7 @@ enum class AppLanguage(val tag: String) {
 }
 
 data class AppSettings(
-    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val theme: ThemeMode = ThemeMode.DARK,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val systemPrompt: String = "",
     val contextMessages: Int = DEFAULT_CONTEXT_MESSAGES,

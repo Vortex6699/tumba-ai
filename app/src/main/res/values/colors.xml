@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tumba_background">#FAFAF8</color>
-    <color name="tumba_surface">#FFFFFF</color>
-    <color name="tumba_accent">#3A3A3A</color>
-    <color name="ic_launcher_background">#060607</color>
+    <!-- Default (light) resources: the launch window follows the system light theme. -->
+    <color name="tumba_background">#FFFFFF</color>
+    <color name="tumba_surface">#F7F7F8</color>
+    <color name="tumba_accent">#5E5F64</color>
+    <color name="ic_launcher_background">#0B0B0C</color>
 </resources>

@@ -52,7 +52,7 @@
     <issue
         id="GradleDependency"
         severity="Warning"
-        message="A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.0"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1"
         category="Correctness"
         priority="4"
         summary="Obsolete Gradle Dependency"
@@ -68,7 +68,7 @@
     <issue
         id="GradleDependency"
         severity="Warning"
-        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.0"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1"
         category="Correctness"
         priority="4"
         summary="Obsolete Gradle Dependency"
@@ -84,7 +84,7 @@
     <issue
         id="GradleDependency"
         severity="Warning"
-        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.0"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1"
         category="Correctness"
         priority="4"
         summary="Obsolete Gradle Dependency"
@@ -194,6 +194,38 @@
     </issue>
 
     <issue
+        id="GradleDependency"
+        severity="Warning"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.9.0 is available: 1.10.2"
+        category="Correctness"
+        priority="4"
+        summary="Obsolete Gradle Dependency"
+        explanation="This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+        errorLine1="    implementation(&quot;org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\build.gradle.kts"
+            line="122"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="GradleDependency"
+        severity="Warning"
+        message="A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-test than 1.9.0 is available: 1.10.2"
+        category="Correctness"
+        priority="4"
+        summary="Obsolete Gradle Dependency"
+        explanation="This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find."
+        errorLine1="    testImplementation(&quot;org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\build.gradle.kts"
+            line="132"
+            column="24"/>
+    </issue>
+
+    <issue
         id="PluralsCandidate"
         severity="Warning"
         message="Formatting %d followed by words (&quot;messages&quot;): This should probably be a plural rather than a string"
@@ -207,7 +239,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="112"
+            line="126"
             column="5"/>
     </issue>
 
@@ -225,7 +257,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="247"
+            line="266"
             column="5"/>
     </issue>
 
@@ -243,8 +275,24 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="270"
+            line="289"
             column="5"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateCreation"
+        severity="Information"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`"
+        category="Performance"
+        priority="3"
+        summary="`State&lt;T>` will autobox values assigned to this state. Use a specialized state type instead."
+        explanation="Calling `mutableStateOf&lt;T>()` when `T` is either backed by a primitive type on the JVM or is a value class results in a state implementation that requires all state values to be boxed. This usually causes an additional allocation for each state write, and adds some additional work to auto-unbox values when reading the value of the state. Instead, prefer to use a specialized primitive state implementation for `Int`, `Long`, `Float`, and `Double` when the state does not need to track null values and does not override the default `SnapshotMutationPolicy`. See `mutableIntStateOf()`, `mutableLongStateOf()`, `mutableFloatStateOf()`, and `mutableDoubleStateOf()` for more information."
+        errorLine1="    var previousCount by remember { mutableStateOf(0) }"
+        errorLine2="                                    ~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\java\com\tumba\ai\ui\chat\ChatScreen.kt"
+            line="668"
+            column="37"/>
     </issue>
 
     <issue
@@ -255,11 +303,11 @@
         priority="3"
         summary="Unused resources"
         explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
-        errorLine1="    &lt;color name=&quot;tumba_surface&quot;>#FFFFFF&lt;/color>"
+        errorLine1="    &lt;color name=&quot;tumba_surface&quot;>#F7F7F8&lt;/color>"
         errorLine2="           ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\colors.xml"
-            line="4"
+            line="5"
             column="12"/>
     </issue>
 
@@ -378,22 +426,6 @@
     <issue
         id="UnusedResources"
         severity="Warning"
-        message="The resource `R.string.action_copy` appears to be unused"
-        category="Performance"
-        priority="3"
-        summary="Unused resources"
-        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
-        errorLine1="    &lt;string name=&quot;action_copy&quot;>Copy&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~">
-        <location
-            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="25"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        severity="Warning"
         message="The resource `R.string.action_export` appears to be unused"
         category="Performance"
         priority="3"
@@ -403,7 +435,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="27"
+            line="28"
             column="13"/>
     </issue>
 
@@ -419,7 +451,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="28"
+            line="29"
             column="13"/>
     </issue>
 
@@ -433,22 +465,6 @@
         explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
         errorLine1="    &lt;string name=&quot;label_you&quot;>You&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~">
-        <location
-            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="29"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        severity="Warning"
-        message="The resource `R.string.label_tumba` appears to be unused"
-        category="Performance"
-        priority="3"
-        summary="Unused resources"
-        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
-        errorLine1="    &lt;string name=&quot;label_tumba&quot;>TUMBA&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
             line="30"
@@ -467,7 +483,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="31"
+            line="32"
             column="13"/>
     </issue>
 
@@ -483,7 +499,39 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="36"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.chat_empty_title` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;chat_empty_title&quot;>What should we think through?&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.chat_empty_subtitle` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;chat_empty_subtitle&quot;>A private, focused chat with the model you choose. History never leaves this device unless you send it to a provider.&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="39"
             column="13"/>
     </issue>
 
@@ -499,7 +547,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="44"
+            line="45"
             column="13"/>
     </issue>
 
@@ -515,7 +563,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="58"
+            line="59"
             column="13"/>
     </issue>
 
@@ -531,7 +579,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="67"
+            line="68"
             column="13"/>
     </issue>
 
@@ -547,7 +595,23 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="70"
+            line="71"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.chat_private_badge` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;chat_private_badge&quot;>Private by design&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="74"
             column="13"/>
     </issue>
 
@@ -563,7 +627,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="85"
+            line="99"
             column="13"/>
     </issue>
 
@@ -579,23 +643,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="88"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        severity="Warning"
-        message="The resource `R.string.error_provider_detail` appears to be unused"
-        category="Performance"
-        priority="3"
-        summary="Unused resources"
-        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
-        errorLine1="    &lt;string name=&quot;error_provider_detail&quot;>Details: %1$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="91"
+            line="102"
             column="13"/>
     </issue>
 
@@ -611,7 +659,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="95"
+            line="109"
             column="13"/>
     </issue>
 
@@ -627,7 +675,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="99"
+            line="113"
             column="13"/>
     </issue>
 
@@ -643,7 +691,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="100"
+            line="114"
             column="13"/>
     </issue>
 
@@ -659,7 +707,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="112"
+            line="126"
             column="13"/>
     </issue>
 
@@ -675,24 +723,8 @@
         errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="113"
+            line="127"
             column="14"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        severity="Warning"
-        message="The resource `R.string.history_start_new` appears to be unused"
-        category="Performance"
-        priority="3"
-        summary="Unused resources"
-        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
-        errorLine1="    &lt;string name=&quot;history_start_new&quot;>Start chatting&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="121"
-            column="13"/>
     </issue>
 
     <issue
@@ -707,7 +739,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="123"
+            line="137"
             column="13"/>
     </issue>
 
@@ -723,7 +755,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="133"
+            line="147"
             column="13"/>
     </issue>
 
@@ -739,7 +771,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="137"
+            line="151"
             column="13"/>
     </issue>
 
@@ -755,7 +787,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="139"
+            line="153"
             column="13"/>
     </issue>
 
@@ -771,7 +803,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="146"
+            line="160"
             column="13"/>
     </issue>
 
@@ -787,7 +819,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="151"
+            line="165"
             column="13"/>
     </issue>
 
@@ -803,7 +835,39 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="163"
+            line="177"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.models_vision` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;models_vision&quot;>Images&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="178"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.models_no_vision` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;models_no_vision&quot;>Text only&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="179"
             column="13"/>
     </issue>
 
@@ -819,7 +883,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="167"
+            line="181"
             column="13"/>
     </issue>
 
@@ -835,7 +899,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="168"
+            line="182"
             column="13"/>
     </issue>
 
@@ -851,7 +915,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="170"
+            line="184"
             column="13"/>
     </issue>
 
@@ -867,7 +931,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="171"
+            line="185"
             column="13"/>
     </issue>
 
@@ -883,7 +947,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="172"
+            line="186"
             column="13"/>
     </issue>
 
@@ -899,7 +963,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="203"
+            line="217"
             column="13"/>
     </issue>
 
@@ -915,7 +979,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="216"
+            line="230"
             column="13"/>
     </issue>
 
@@ -931,7 +995,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="218"
+            line="232"
             column="13"/>
     </issue>
 
@@ -947,7 +1011,55 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="226"
+            line="240"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.settings_appearance` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;settings_appearance&quot;>Appearance&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="250"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.settings_ai` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;settings_ai&quot;>AI behavior&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="260"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.settings_about` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;settings_about&quot;>About&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="290"
             column="13"/>
     </issue>
 
@@ -963,7 +1075,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="274"
+            line="293"
             column="13"/>
     </issue>
 
@@ -979,7 +1091,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="283"
+            line="302"
             column="13"/>
     </issue>
 
@@ -995,7 +1107,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="289"
+            line="308"
             column="13"/>
     </issue>
 
@@ -1011,7 +1123,7 @@
         errorLine2="            ~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="292"
+            line="311"
             column="13"/>
     </issue>
 
@@ -1027,7 +1139,7 @@
         errorLine2="            ~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="293"
+            line="312"
             column="13"/>
     </issue>
 
@@ -1043,7 +1155,23 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="294"
+            line="313"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.cd_copy` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
+        errorLine1="    &lt;string name=&quot;cd_copy&quot;>Copy&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
+            line="314"
             column="13"/>
     </issue>
 
@@ -1059,7 +1187,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="298"
+            line="317"
             column="13"/>
     </issue>
 
@@ -1075,23 +1203,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="299"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        severity="Warning"
-        message="The resource `R.string.cd_selected` appears to be unused"
-        category="Performance"
-        priority="3"
-        summary="Unused resources"
-        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,"
-        errorLine1="    &lt;string name=&quot;cd_selected&quot;>Selected&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~">
-        <location
-            file="C:\Users\Acer\Documents\tumba\tumba-ai\app\src\main\res\values\strings.xml"
-            line="300"
+            line="318"
             column="13"/>
     </issue>
 

@@ -1,5 +1,7 @@
 package com.tumba.ai.domain.model
 
+import androidx.compose.runtime.Immutable
+
 enum class MessageRole { USER, ASSISTANT, SYSTEM }
 
 enum class MessageStatus { COMPLETE, STREAMING, ERROR, CANCELLED }
@@ -13,6 +15,12 @@ data class Attachment(
     val sizeBytes: Long,
 )
 
+/**
+ * Immutable by contract: all fields are `val` and the attachments list is never mutated in place
+ * (repositories always map Room rows to new lists). Marking it lets Compose skip re-rendering
+ * message bubbles when Room re-emits the same data while an answer is being persisted.
+ */
+@Immutable
 data class Message(
     val id: Long,
     val conversationId: Long,

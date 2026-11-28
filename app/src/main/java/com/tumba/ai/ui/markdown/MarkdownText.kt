@@ -1,5 +1,6 @@
 package com.tumba.ai.ui.markdown
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -142,7 +143,69 @@ fun MarkdownText(
                         color = MaterialTheme.colorScheme.outlineVariant,
                         modifier = Modifier.padding(vertical = 4.dp),
                     )
+
+                    is MarkdownBlock.Table -> MarkdownTable(block)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MarkdownTable(table: MarkdownBlock.Table) {
+    val columns = maxOf(table.headers.size, table.rows.maxOfOrNull { it.size } ?: 0)
+    if (columns == 0) return
+
+    val widths = remember(table) {
+        (0 until columns).map { column ->
+            val longest = (
+                listOf(table.headers.getOrNull(column).orEmpty()) +
+                    table.rows.map { it.getOrNull(column).orEmpty() }
+                ).maxOfOrNull { it.length } ?: 0
+            (longest * 7 + 30).dp.coerceIn(104.dp, 260.dp)
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+            TableRow(cells = table.headers, widths = widths, header = true)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            table.rows.forEachIndexed { index, row ->
+                TableRow(cells = row, widths = widths, header = false)
+                if (index != table.rows.lastIndex) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableRow(cells: List<String>, widths: List<androidx.compose.ui.unit.Dp>, header: Boolean) {
+    val color = MaterialTheme.colorScheme.onSurface
+    Row {
+        widths.forEachIndexed { column, width ->
+            Box(
+                modifier = Modifier
+                    .width(width)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+            ) {
+                Text(
+                    text = inlineAnnotated(cells.getOrNull(column).orEmpty(), color),
+                    style = if (header) {
+                        MaterialTheme.typography.labelLarge
+                    } else {
+                        MaterialTheme.typography.bodyMedium
+                    },
+                    color = color,
+                )
             }
         }
     }
@@ -198,7 +261,8 @@ private fun CodeBlock(language: String?, code: String) {
 
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {

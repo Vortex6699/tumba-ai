@@ -69,6 +69,7 @@ import com.tumba.ai.ui.components.ApiKeyDialog
 import com.tumba.ai.ui.components.SegmentedControl
 import com.tumba.ai.ui.components.SectionLabel
 import com.tumba.ai.ui.components.TumbaCard
+import com.tumba.ai.ui.components.TumbaWordmark
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -140,30 +141,17 @@ fun SettingsScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                item {
+                    SettingsSectionHeader(stringResource(R.string.settings_section_api))
+                }
                 item {
                     SettingsLinkCard(
                         icon = Icons.Rounded.Layers,
                         title = stringResource(R.string.models_title),
                         subtitle = stringResource(R.string.settings_models_desc),
                         onClick = onOpenModels,
-                    )
-                }
-                item {
-                    AppearanceCard(
-                        settings = settings,
-                        onTheme = viewModel::setTheme,
-                        onLanguage = viewModel::setLanguage,
-                    )
-                }
-                item {
-                    AiBehaviorCard(
-                        settings = settings,
-                        onEditPrompt = { showPromptDialog = true },
-                        onContext = viewModel::setContextMessages,
-                        onTemperature = viewModel::setTemperature,
-                        onStreaming = viewModel::setStreaming,
                     )
                 }
                 item {
@@ -174,6 +162,10 @@ fun SettingsScreen(
                         },
                     )
                 }
+
+                item {
+                    SettingsSectionHeader(stringResource(R.string.settings_section_local))
+                }
                 item {
                     SettingsLinkCard(
                         icon = Icons.Rounded.Memory,
@@ -181,6 +173,37 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.settings_local_models_desc),
                         onClick = onOpenLocalModels,
                     )
+                }
+
+                item {
+                    SettingsSectionHeader(stringResource(R.string.settings_section_generation))
+                }
+                item {
+                    AiBehaviorCard(
+                        settings = settings,
+                        onEditPrompt = { showPromptDialog = true },
+                        onContext = viewModel::setContextMessages,
+                        onTemperature = viewModel::setTemperature,
+                        onStreaming = viewModel::setStreaming,
+                    )
+                }
+
+                item {
+                    SettingsSectionHeader(stringResource(R.string.settings_section_appearance))
+                }
+                item {
+                    AppearanceCard(
+                        settings = settings,
+                        onTheme = viewModel::setTheme,
+                        onLanguage = viewModel::setLanguage,
+                    )
+                }
+
+                item {
+                    SettingsSectionHeader(stringResource(R.string.settings_section_app))
+                }
+                item {
+                    AboutCard(stats = state.stats)
                 }
                 item {
                     DataPrivacyCard(
@@ -190,9 +213,6 @@ fun SettingsScreen(
                         onClearChats = { showClearChats = true },
                         onClearKeys = { showClearKeys = true },
                     )
-                }
-                item {
-                    AboutCard(stats = state.stats)
                 }
             }
         }
@@ -264,6 +284,14 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsSectionHeader(text: String) {
+    SectionLabel(
+        text = text,
+        modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 2.dp),
+    )
+}
+
+@Composable
 private fun SettingsLinkCard(
     icon: ImageVector,
     title: String,
@@ -309,8 +337,6 @@ private fun AppearanceCard(
     onLanguage: (AppLanguage) -> Unit,
 ) {
     TumbaCard {
-        SectionLabel(text = stringResource(R.string.settings_appearance))
-        Spacer(Modifier.height(14.dp))
         Text(
             text = stringResource(R.string.settings_theme),
             style = MaterialTheme.typography.titleSmall,
@@ -386,9 +412,6 @@ private fun AiBehaviorCard(
     }
 
     TumbaCard {
-        SectionLabel(text = stringResource(R.string.settings_ai))
-        Spacer(Modifier.height(12.dp))
-
         Row(verticalAlignment = Alignment.Top) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -512,8 +535,12 @@ private fun ApiKeysCard(keys: Set<String>, onManage: (String, String) -> Unit) {
     val deepSeek = stringResource(R.string.models_provider_deepseek)
 
     TumbaCard {
-        SectionLabel(text = stringResource(R.string.settings_keys))
-        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.settings_keys),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.settings_keys_desc),
             style = MaterialTheme.typography.bodySmall,
@@ -582,8 +609,12 @@ private fun DataPrivacyCard(
     onClearKeys: () -> Unit,
 ) {
     TumbaCard {
-        SectionLabel(text = stringResource(R.string.settings_data))
-        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(R.string.settings_data),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(3.dp))
         Text(
             text = stringResource(
                 R.string.settings_stats,
@@ -687,8 +718,8 @@ private fun ActionRow(
 @Composable
 private fun AboutCard(stats: ConversationStats) {
     TumbaCard {
-        SectionLabel(text = stringResource(R.string.settings_about))
-        Spacer(Modifier.height(10.dp))
+        TumbaWordmark()
+        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.titleLarge,

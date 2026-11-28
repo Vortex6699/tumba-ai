@@ -35,8 +35,7 @@ fun providerDescriptionRes(providerId: String): Int? = when (providerId) {
 }
 
 @Composable
-fun aiErrorMessage(error: AiError, providerId: String? = null): String {
-    val provider = providerDisplayName(providerId)
+fun aiErrorMessage(error: AiError, providerId: String? = null): String {    val provider = providerDisplayName(providerId)
     return when (error) {
         AiError.MissingApiKey -> stringResource(R.string.error_missing_key, provider)
         AiError.InvalidApiKey -> stringResource(R.string.error_invalid_key)
@@ -67,3 +66,11 @@ fun compactTokens(tokens: Int): String = when {
     tokens >= 1_000 -> "${tokens / 1_000}K"
     else -> tokens.toString()
 }
+
+/** Technical cause for an error, already short and free of stack traces. */
+fun aiErrorCause(error: AiError): String? = when (error) {
+    is AiError.Server -> error.detail
+    is AiError.Unknown -> error.detail
+    is AiError.LocalEngineUnavailable -> error.detail
+    else -> null
+}?.trim()?.takeIf { it.isNotEmpty() }?.take(180)

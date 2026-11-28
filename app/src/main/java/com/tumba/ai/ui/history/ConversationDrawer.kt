@@ -1,9 +1,11 @@
 package com.tumba.ai.ui.history
 
+import android.content.Intent
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -31,6 +34,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -52,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,8 +68,6 @@ import com.tumba.ai.R
 import com.tumba.ai.domain.model.ConversationSummary
 import com.tumba.ai.ui.components.SectionLabel
 import com.tumba.ai.ui.components.TumbaMark
-import com.tumba.ai.ui.theme.onBrandGradient
-import com.tumba.ai.ui.theme.tumbaBrandGradient
 import java.util.Calendar
 
 private enum class DrawerGroup(@StringRes val labelRes: Int) {
@@ -96,16 +99,29 @@ fun ConversationDrawer(
 ) {
     val conversations by viewModel.conversations.collectAsStateWithLifecycle()
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     var renameTarget by remember { mutableStateOf<ConversationSummary?>(null) }
     var deleteTarget by remember { mutableStateOf<ConversationSummary?>(null) }
 
     val sections = remember(conversations) { buildDrawerSections(conversations) }
 
+    fun share(text: String) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(
+            Intent.createChooser(intent, context.getString(R.string.action_share)),
+        )
+    }
+
     ModalDrawerSheet(
-        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+        drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
         drawerContainerColor = MaterialTheme.colorScheme.background,
-        modifier = Modifier.width(322.dp),
+        modifier = Modifier
+            .widthIn(max = 322.dp)
+            .fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
@@ -148,9 +164,14 @@ fun ConversationDrawer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(tumbaBrandGradient())
+                    .height(46.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                        shape = RoundedCornerShape(15.dp),
+                    )
                     .clickable(onClick = onNewChat),
                 contentAlignment = Alignment.Center,
             ) {
@@ -158,7 +179,7 @@ fun ConversationDrawer(
                     Icon(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = null,
-                        tint = onBrandGradient(),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -167,7 +188,7 @@ fun ConversationDrawer(
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.SemiBold,
                         ),
-                        color = onBrandGradient(),
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -251,6 +272,9 @@ fun ConversationDrawer(
                                 onDelete = { deleteTarget = conversation },
                                 onPin = {
                                     viewModel.setPinned(conversation.id, !conversation.pinned)
+                                },
+                                onShare = {
+                                    viewModel.shareText(conversation.id) { text -> share(text) }
                                 },
                             )
                         }
@@ -395,6 +419,7 @@ private fun DrawerConversationRow(
     onRename: () -> Unit,
     onDelete: () -> Unit,
     onPin: () -> Unit,
+    onShare: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val preview = conversation.preview
@@ -425,7 +450,7 @@ private fun DrawerConversationRow(
                 .height(30.dp)
                 .clip(RoundedCornerShape(2.dp))
                 .background(
-                    if (selected) tumbaBrandGradient() else androidx.compose.ui.graphics.SolidColor(Color.Transparent),
+                    if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                 ),
         )
         Spacer(Modifier.width(9.dp))
@@ -506,6 +531,14 @@ private fun DrawerConversationRow(
                     onClick = {
                         menuOpen = false
                         onRename()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_share)) },
+                    leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onShare()
                     },
                 )
                 DropdownMenuItem(

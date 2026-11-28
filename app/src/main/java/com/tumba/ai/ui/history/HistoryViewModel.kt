@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tumba.ai.domain.model.ConversationSummary
 import com.tumba.ai.domain.repository.ConversationRepository
+import com.tumba.ai.ui.util.buildTranscript
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +56,15 @@ class HistoryViewModel @Inject constructor(
     fun setPinned(conversationId: Long, pinned: Boolean) {
         viewModelScope.launch {
             conversationRepository.setPinned(conversationId, pinned)
+        }
+    }
+
+    /** Builds a plain-text transcript for the system share sheet. */
+    fun shareText(conversationId: Long, onReady: (String) -> Unit) {
+        viewModelScope.launch {
+            val conversation = conversationRepository.getConversation(conversationId) ?: return@launch
+            val messages = conversationRepository.getMessages(conversationId)
+            onReady(buildTranscript(conversation.title, messages))
         }
     }
 }

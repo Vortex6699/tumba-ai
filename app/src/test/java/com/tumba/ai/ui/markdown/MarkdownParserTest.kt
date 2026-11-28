@@ -66,6 +66,29 @@ class MarkdownParserTest {
     }
 
     @Test
+    fun parsesTables() {
+        val blocks = parseMarkdown(
+            """
+            | Name | Value |
+            | --- | --- |
+            | One | 1 |
+            | Two | **2** |
+            """.trimIndent(),
+        )
+
+        assertEquals(
+            MarkdownBlock.Table(
+                headers = listOf("Name", "Value"),
+                rows = listOf(
+                    listOf("One", "1"),
+                    listOf("Two", "**2**"),
+                ),
+            ),
+            blocks.single(),
+        )
+    }
+
+    @Test
     fun parsesInlineFormatting() {
         val tokens = parseInline("Use `code`, **bold**, *italic*, ~~gone~~ and [a link](https://example.com).")
 

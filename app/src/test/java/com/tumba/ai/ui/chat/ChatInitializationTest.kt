@@ -34,10 +34,12 @@ import com.tumba.ai.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -49,6 +51,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -303,6 +306,48 @@ class ChatInitializationTest {
         assertEquals("Echo: Тест локальної моделі", vm.state.value.messages[1].content)
         assertFalse(vm.state.value.isStreaming)
     }
+
+    /**
+     * Regression test for the streaming flicker: a token must only touch the dedicated
+     * [ChatViewModel.streamingText] flow. If it rewrote [ChatUiState], the whole chat screen
+     * (header, composer, message list) would recompose on every delta.
+     */
+    @Test
+    fun testStreamingDeltasDoNotRewriteScreenState() = runTest(testDispatcher) {
+        val events = Channel<StreamEvent>(Channel.UNLIMITED)
+        aiRepo.streamOverride = { events.receiveAsFlow() }
+
+        val vm = createViewModel()
+        testScheduler.advanceUntilIdle()
+
+        vm.onInputChange("Привіт")
+        vm.onSend()
+        testScheduler.runCurrent()
+
+        val stateWhileStreaming = vm.state.value
+        assertTrue(stateWhileStreaming.isStreaming)
+        assertNotNull(stateWhileStreaming.streamingMessageId)
+        assertEquals("", vm.streamingText.value)
+
+        events.send(StreamEvent.Delta("Hel"))
+        testScheduler.runCurrent()
+
+        assertEquals("Hel", vm.streamingText.value)
+        // Same instance: no ChatUiState write happened for this delta.
+        assertSame(stateWhileStreaming, vm.state.value)
+
+        events.send(StreamEvent.Delta("lo"))
+        events.send(StreamEvent.Completed())
+        events.close()
+        testScheduler.advanceUntilIdle()
+
+        assertEquals("", vm.streamingText.value)
+        assertFalse(vm.state.value.isStreaming)
+        val answer = vm.state.value.messages.last()
+        assertEquals(MessageRole.ASSISTANT, answer.role)
+        assertEquals("Hello", answer.content)
+        assertEquals(MessageStatus.COMPLETE, answer.status)
+    }
 }
 
 // ---------------- Fake Implementations ----------------
@@ -456,6 +501,9 @@ private class FakeAIRepository(
     val models: MutableList<ModelInfo>,
     var shouldFail: Boolean = false,
 ) : AIRepository {
+    /** When set, [stream] delegates to this flow so tests can control deltas precisely. */
+    var streamOverride: (() -> Flow<StreamEvent>)? = null
+
     override suspend fun availableModels(): List<ModelInfo> = models
     override suspend fun discoverModels(providerId: String): List<ModelInfo> = models.filter { it.providerId == providerId }
     override suspend fun findModel(providerId: String, modelId: String): ModelInfo? =
@@ -468,7 +516,7 @@ private class FakeAIRepository(
         temperature: Float,
         maxOutputTokens: Int,
         stream: Boolean,
-    ): Flow<StreamEvent> = flow {
+    ): Flow<StreamEvent> = streamOverride?.invoke() ?: flow {
         if (shouldFail) {
             throw AiException(AiError.Network)
         }

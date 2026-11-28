@@ -23,6 +23,7 @@
     <string name="action_remove">Прибрати</string>
     <string name="action_retry">Повторити</string>
     <string name="action_copy">Копіювати</string>
+    <string name="action_share">Поділитися</string>
     <string name="action_clear">Очистити</string>
     <string name="action_export">Експорт</string>
     <string name="label_loading">Завантаження</string>
@@ -71,6 +72,18 @@
     <string name="chat_fullscreen_image">Переглянути зображення</string>
     <string name="chat_disclaimer">TUMBA може помилятися. Перевіряйте важливе.</string>
     <string name="chat_private_badge">Приватно за замовчуванням</string>
+    <string name="chat_greeting">Чим я можу допомогти?</string>
+    <string name="chat_greeting_subtitle">Запитайте будь-що. Розмови залишаються на цьому пристрої, доки ви самі не надішлете їх провайдеру.</string>
+    <string name="chat_edit_message">Редагувати повідомлення</string>
+    <string name="chat_edit_title">Редагувати повідомлення</string>
+    <string name="chat_edit_resend">Оновити й надіслати</string>
+    <string name="chat_feedback_helpful">Корисна відповідь</string>
+    <string name="chat_feedback_not_helpful">Некорисна відповідь</string>
+    <string name="chat_error_title">Не вдалося виконати запит</string>
+    <string name="chat_model_picker_empty">Моделей ще немає.</string>
+    <string name="chat_manage_models">Керувати моделями</string>
+    <string name="source_api">API</string>
+    <string name="source_local">LOCAL</string>
 
     <!-- Помилки -->
     <string name="error_missing_key">Додайте API-ключ для %1$s у Налаштуваннях, щоб почати чат.</string>
@@ -231,6 +244,11 @@
     <!-- Налаштування -->
     <string name="settings_title">Налаштування</string>
     <string name="settings_subtitle">Тихий контроль над вашим простором.</string>
+    <string name="settings_section_api">API і провайдери</string>
+    <string name="settings_section_local">Локальні моделі</string>
+    <string name="settings_section_generation">Параметри генерації</string>
+    <string name="settings_section_appearance">Вигляд</string>
+    <string name="settings_section_app">Про застосунок</string>
     <string name="settings_appearance">Вигляд</string>
     <string name="settings_models_desc">Хмарні провайдери, API-ключі та локальні моделі.</string>
     <string name="settings_theme">Тема</string>

@@ -17,7 +17,8 @@ import com.tumba.ai.domain.ai.AiError
 import com.tumba.ai.domain.ai.AiException
 import com.tumba.ai.domain.ai.AiMessage
 import com.tumba.ai.domain.ai.StreamEvent
-import com.tumba.ai.domain.model.AppSettings
+import com.tumba.ai.domain.model.AppSettings
+import com.tumba.ai.domain.model.ActiveModel
 import com.tumba.ai.domain.model.Conversation
 import com.tumba.ai.domain.model.Message
 import com.tumba.ai.domain.model.MessageRole
@@ -27,7 +28,8 @@ import com.tumba.ai.domain.model.PendingAttachment
 import com.tumba.ai.domain.repository.ApiKeyRepository
 import com.tumba.ai.domain.repository.ConversationRepository
 import com.tumba.ai.domain.repository.NewAttachment
-import com.tumba.ai.domain.repository.SettingsRepository
+import com.tumba.ai.domain.repository.SettingsRepository
+import com.tumba.ai.ui.util.buildTranscript
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -67,25 +69,95 @@ class ChatViewModel @Inject constructor(
             isLoading = initialConversationId != null,
         ),
     )
-    val state = _state.asStateFlow()
-
+    val state = _state.asStateFlow()
+
+    /**
+     * Live text of the answer currently being generated.
+     *
+     * Deliberately kept outside [ChatUiState]: it changes on every streamed delta, and hoisting
+     * it into the screen state made the whole chat (header, composer, error card, list) recompose
+     * on each token. Only the streaming bubble reads this flow, and updates are throttled below
+     * so bursts of tokens cannot outpace the display refresh rate.
+     */
+    private val _streamingText = MutableStateFlow("")
+    val streamingText = _streamingText.asStateFlow()
+
     private var generationJob: kotlinx.coroutines.Job? = null
 
-    init {
-        observeConversationArgument()
-        observeMessages()
-        observeConversation()
-        observeSettings()
-        recoverInterruptedStreams()
-    }
-
-    fun onInputChange(value: String) {
-        _state.update { it.copy(input = value) }
-    }
-
-    fun onSuggestionSelected(text: String) {
-        _state.update { it.copy(input = text) }
-    }
+    init {
+        observeConversationArgument()
+        observeMessages()
+        observeConversation()
+        observeSettings()
+        recoverInterruptedStreams()
+        refreshAvailableModels()
+    }
+
+    fun onInputChange(value: String) {
+        _state.update { it.copy(input = value) }
+    }
+
+    fun onSuggestionSelected(text: String) {
+        _state.update { it.copy(input = text) }
+    }
+
+    /** Refreshes the compact model picker. Called when it is opened, so new local models appear. */
+    fun refreshAvailableModels() {
+        viewModelScope.launch {
+            runCatching { aiRepository.availableModels() }
+                .onSuccess { models ->
+                    _state.update { it.copy(availableModels = models) }
+                }
+        }
+    }
+
+    fun onSelectModel(model: ModelInfo) {
+        viewModelScope.launch {
+            settingsRepository.setActiveModel(
+                ActiveModel(providerId = model.providerId, modelId = model.id),
+            )
+        }
+    }
+
+    /**
+     * Rewrites a user message, drops everything that followed it and regenerates the answer.
+     * This keeps the stored history consistent with what the model sees on the next request.
+     */
+    fun onEditMessage(messageId: Long, newText: String) {
+        val snapshot = _state.value
+        if (snapshot.isStreaming) return
+        val conversationId = snapshot.conversationId ?: return
+        val model = snapshot.activeModel ?: return
+        val text = newText.trim()
+        if (text.isEmpty()) return
+        if (!credentialsReady(model)) return
+
+        generationJob = viewModelScope.launch {
+            try {
+                conversationRepository.updateMessage(
+                    messageId = messageId,
+                    content = text,
+                    status = MessageStatus.COMPLETE,
+                )
+                conversationRepository.getMessages(conversationId)
+                    .filter { it.id > messageId }
+                    .forEach { conversationRepository.deleteMessage(it.id) }
+                executeGeneration(conversationId, model)
+            } catch (cancelled: CancellationException) {
+                withContext(NonCancellable) { _state.update { it.copy(isStreaming = false) } }
+                throw cancelled
+            } catch (throwable: Throwable) {
+                _state.update {
+                    it.copy(
+                        isStreaming = false,
+                        error = (throwable as? AiException)?.error
+                            ?: AiError.Unknown(throwable.message),
+                        errorProviderId = model.providerId,
+                    )
+                }
+            }
+        }
+    }
 
     fun onAddAttachment(uri: Uri) {
         val model = _state.value.activeModel
@@ -229,33 +301,53 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    fun onRename(title: String) {
-        val conversationId = _state.value.conversationId ?: return
-        val trimmed = title.trim()
-        if (trimmed.isEmpty()) return
-        viewModelScope.launch {
-            conversationRepository.renameConversation(conversationId, trimmed)
-            _state.update { it.copy(title = trimmed) }
-        }
-    }
+    fun onRename(title: String) {
+        val conversationId = _state.value.conversationId ?: return
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            conversationRepository.renameConversation(conversationId, trimmed)
+            _state.update { it.copy(title = trimmed) }
+        }
+    }
+
+    /** Pins or unpins the open conversation from the chat header menu. */
+    fun onTogglePin() {
+        val conversationId = _state.value.conversationId ?: return
+        val pinned = _state.value.pinned
+        viewModelScope.launch {
+            conversationRepository.setPinned(conversationId, !pinned)
+            _state.update { it.copy(pinned = !pinned) }
+        }
+    }
+
+    /** Builds a plain-text transcript for the system share sheet. */
+    fun shareConversation(onReady: (String) -> Unit) {
+        val conversationId = _state.value.conversationId ?: return
+        viewModelScope.launch {
+            val conversation = conversationRepository.getConversation(conversationId) ?: return@launch
+            val messages = conversationRepository.getMessages(conversationId)
+            onReady(buildTranscript(conversation.title, messages))
+        }
+    }
 
     fun onDeleteConversation(onDeleted: () -> Unit) {
         val conversationId = _state.value.conversationId ?: return
         generationJob?.cancel()
         viewModelScope.launch {
-            conversationRepository.deleteConversation(conversationId)
-            conversationIdFlow.value = null
-            savedStateHandle.remove<Long>(ARG_CONVERSATION_ID)
-            _state.update {
-                it.copy(
-                    conversationId = null,
-                    title = "",
-                    messages = emptyList(),
-                    isStreaming = false,
-                    streamingMessageId = null,
-                    streamingText = "",
-                )
-            }
+            conversationRepository.deleteConversation(conversationId)
+            conversationIdFlow.value = null
+            savedStateHandle.remove<Long>(ARG_CONVERSATION_ID)
+            _state.update {
+                it.copy(
+                    conversationId = null,
+                    title = "",
+                    messages = emptyList(),
+                    isStreaming = false,
+                    streamingMessageId = null,
+                )
+            }
+            _streamingText.value = ""
             onDeleted()
         }
     }
@@ -280,19 +372,19 @@ class ChatViewModel @Inject constructor(
                     ) {
                         return@collect
                     }
-                    generationJob?.cancel()
-                    conversationIdFlow.value = conversationId
-                    _state.update {
-                        it.copy(
-                            conversationId = conversationId,
-                            title = "",
-                            messages = emptyList(),
-                            isLoading = conversationId != null,
-                            isStreaming = false,
-                            streamingMessageId = null,
-                            streamingText = "",
-                            error = null,
-                        )
+                    generationJob?.cancel()
+                    conversationIdFlow.value = conversationId
+                    _streamingText.value = ""
+                    _state.update {
+                        it.copy(
+                            conversationId = conversationId,
+                            title = "",
+                            messages = emptyList(),
+                            isLoading = conversationId != null,
+                            isStreaming = false,
+                            streamingMessageId = null,
+                            error = null,
+                        )
                     }
                 }
         }
@@ -332,10 +424,12 @@ class ChatViewModel @Inject constructor(
                         conversationRepository.observeConversation(conversationId)
                     }
                 }
-                .collect { conversation ->
-                    if (conversation != null) {
-                        _state.update { it.copy(title = conversation.title) }
-                    }
+                .collect { conversation ->
+                    if (conversation != null) {
+                        _state.update {
+                            it.copy(title = conversation.title, pinned = conversation.pinned)
+                        }
+                    }
                 }
         }
     }
@@ -420,110 +514,127 @@ class ChatViewModel @Inject constructor(
      * Adds the assistant placeholder, streams into it and finalizes its persisted status.
      * Cancellation and provider failures always leave a consistent row behind.
      */
-    private suspend fun executeGeneration(conversationId: Long, model: ModelInfo) {
-        val buffer = StringBuilder()
-        var assistantId: Long? = null
-        try {
-            val settings = settingsRepository.current()
-            val currentAssistantId = conversationRepository.addMessage(
-                conversationId = conversationId,
-                role = MessageRole.ASSISTANT,
-                content = "",
-                status = MessageStatus.STREAMING,
-            )
-            assistantId = currentAssistantId
-            _state.update {
-                it.copy(
-                    isStreaming = true,
-                    streamingMessageId = currentAssistantId,
-                    streamingText = "",
-                    error = null,
-                )
-            }
-
-            val context = buildContext(
-                conversationId = conversationId,
-                assistantId = currentAssistantId,
-                limit = settings.contextMessages,
-                allowImages = model.capabilities.supportsImages,
-            )
-            if (context.isEmpty()) throw AiException(AiError.Unknown("Empty context"))
-
-            var lastPersist = 0L
-            aiRepository.stream(
-                model = model,
-                messages = context,
-                systemPrompt = settings.systemPrompt,
-                temperature = settings.temperature,
-                maxOutputTokens = AppSettings.MAX_OUTPUT_TOKENS,
-                stream = settings.streaming,
-            ).collect { event ->
-                when (event) {
-                    is StreamEvent.Delta -> {
-                        buffer.append(event.text)
-                        _state.update { it.copy(streamingText = buffer.toString()) }
-                        val now = SystemClock.elapsedRealtime()
-                        if (now - lastPersist >= PERSIST_INTERVAL_MS) {
-                            lastPersist = now
-                            conversationRepository.updateMessage(
-                                messageId = currentAssistantId,
-                                content = buffer.toString(),
-                                status = MessageStatus.STREAMING,
-                            )
-                        }
-                    }
-
-                    is StreamEvent.Completed -> Unit
-                }
-            }
-
-            if (buffer.isEmpty()) throw AiException(AiError.EmptyResponse)
-            conversationRepository.updateMessage(
-                messageId = currentAssistantId,
-                content = buffer.toString(),
-                status = MessageStatus.COMPLETE,
-            )
-            conversationRepository.touchConversation(conversationId)
-            _state.update {
-                it.copy(isStreaming = false, streamingMessageId = null, streamingText = "")
-            }
-        } catch (cancelled: CancellationException) {
-            withContext(NonCancellable) {
-                assistantId?.let { id ->
-                    conversationRepository.updateMessage(
-                        messageId = id,
-                        content = buffer.toString(),
-                        status = MessageStatus.CANCELLED,
-                    )
-                }
-                _state.update {
-                    it.copy(isStreaming = false, streamingMessageId = null, streamingText = "")
-                }
-            }
-            throw cancelled
-        } catch (throwable: Throwable) {
-            val error = (throwable as? AiException)?.error
-                ?: AiError.Unknown(throwable.message)
-            withContext(NonCancellable) {
-                assistantId?.let { id ->
-                    conversationRepository.updateMessage(
-                        messageId = id,
-                        content = buffer.toString(),
-                        status = MessageStatus.ERROR,
-                        error = errorCode(error),
-                    )
-                }
-                _state.update {
-                    it.copy(
-                        isStreaming = false,
-                        streamingMessageId = null,
-                        streamingText = "",
-                        error = error,
-                        errorProviderId = model.providerId,
-                    )
-                }
-            }
-        }
+    private suspend fun executeGeneration(conversationId: Long, model: ModelInfo) {
+        val buffer = StringBuilder()
+        var assistantId: Long? = null
+        try {
+            val settings = settingsRepository.current()
+            val currentAssistantId = conversationRepository.addMessage(
+                conversationId = conversationId,
+                role = MessageRole.ASSISTANT,
+                content = "",
+                status = MessageStatus.STREAMING,
+            )
+            assistantId = currentAssistantId
+            _streamingText.value = ""
+            _state.update {
+                it.copy(
+                    isStreaming = true,
+                    streamingMessageId = currentAssistantId,
+                    error = null,
+                )
+            }
+
+            val context = buildContext(
+                conversationId = conversationId,
+                assistantId = currentAssistantId,
+                limit = settings.contextMessages,
+                allowImages = model.capabilities.supportsImages,
+            )
+            if (context.isEmpty()) throw AiException(AiError.Unknown("Empty context"))
+
+            var lastPersist = 0L
+            // Start just before "now" so the first delta is always shown; elapsedRealtime() can
+            // legitimately be a small number right after boot.
+            var lastUiUpdate = -STREAM_UI_INTERVAL_MS
+            aiRepository.stream(
+                model = model,
+                messages = context,
+                systemPrompt = settings.systemPrompt,
+                temperature = settings.temperature,
+                maxOutputTokens = AppSettings.MAX_OUTPUT_TOKENS,
+                stream = settings.streaming,
+            ).collect { event ->
+                when (event) {
+                    is StreamEvent.Delta -> {
+                        buffer.append(event.text)
+                        val now = SystemClock.elapsedRealtime()
+                        // Coalesce token bursts: publishing every delta made the bubble re-parse
+                        // its markdown and re-layout dozens of times per second, which showed up
+                        // as whole-screen jitter on device. ~30 fps is smooth and cheap.
+                        if (now - lastUiUpdate >= STREAM_UI_INTERVAL_MS) {
+                            lastUiUpdate = now
+                            _streamingText.value = buffer.toString()
+                        }
+                        if (now - lastPersist >= PERSIST_INTERVAL_MS) {
+                            lastPersist = now
+                            conversationRepository.updateMessage(
+                                messageId = currentAssistantId,
+                                content = buffer.toString(),
+                                status = MessageStatus.STREAMING,
+                            )
+                        }
+                    }
+
+                    is StreamEvent.Completed -> Unit
+                }
+            }
+
+            if (buffer.isEmpty()) throw AiException(AiError.EmptyResponse)
+            val finalText = buffer.toString()
+            conversationRepository.updateMessage(
+                messageId = currentAssistantId,
+                content = finalText,
+                status = MessageStatus.COMPLETE,
+            )
+            conversationRepository.touchConversation(conversationId)
+            // Publish the final text into the message list before dropping the streaming
+            // override, otherwise the bubble could flash the last persisted (stale) chunk.
+            _state.update {
+                it.applyAssistantResult(currentAssistantId, finalText, MessageStatus.COMPLETE)
+            }
+            _streamingText.value = ""
+        } catch (cancelled: CancellationException) {
+            withContext(NonCancellable) {
+                val partial = buffer.toString()
+                assistantId?.let { id ->
+                    conversationRepository.updateMessage(
+                        messageId = id,
+                        content = partial,
+                        status = MessageStatus.CANCELLED,
+                    )
+                    _state.update {
+                        it.applyAssistantResult(id, partial, MessageStatus.CANCELLED)
+                    }
+                }
+                if (assistantId == null) {
+                    _state.update { it.copy(isStreaming = false, streamingMessageId = null) }
+                }
+                _streamingText.value = ""
+            }
+            throw cancelled
+        } catch (throwable: Throwable) {
+            val error = (throwable as? AiException)?.error
+                ?: AiError.Unknown(throwable.message)
+            withContext(NonCancellable) {
+                val partial = buffer.toString()
+                assistantId?.let { id ->
+                    conversationRepository.updateMessage(
+                        messageId = id,
+                        content = partial,
+                        status = MessageStatus.ERROR,
+                        error = errorCode(error),
+                    )
+                }
+                _state.update {
+                    val updated = assistantId?.let { id ->
+                        it.applyAssistantResult(id, partial, MessageStatus.ERROR)
+                    } ?: it.copy(isStreaming = false, streamingMessageId = null)
+                    updated.copy(error = error, errorProviderId = model.providerId)
+                }
+                _streamingText.value = ""
+            }
+        }
     }
 
     private suspend fun buildContext(
@@ -550,15 +661,37 @@ class ChatViewModel @Inject constructor(
         }
     }
 
-    private fun errorCode(error: AiError): String = when (error) {
-        is AiError.Server -> "server_${error.code}"
-        else -> error::class.simpleName ?: "unknown"
-    }
-
-    private companion object {
-        const val ARG_CONVERSATION_ID = "conversationId"
-        const val PERSIST_INTERVAL_MS = 450L
-        const val MAX_ATTACHMENTS = 4
-        const val MAX_TOTAL_ATTACHMENT_BYTES = 12L * 1024 * 1024
+    private fun errorCode(error: AiError): String = when (error) {
+        is AiError.Server -> "server_${error.code}"
+        else -> error::class.simpleName ?: "unknown"
+    }
+
+    /**
+     * Writes the produced text straight into the matching list item while dropping the streaming
+     * override in the same state change. Room confirms the same row a moment later, and data-class
+     * equality keeps that emission from recomposing anything.
+     */
+    private fun ChatUiState.applyAssistantResult(
+        messageId: Long,
+        content: String,
+        status: MessageStatus,
+    ): ChatUiState = copy(
+        messages = messages.map { message ->
+            if (message.id == messageId) {
+                message.copy(content = content, status = status)
+            } else {
+                message
+            }
+        },
+        isStreaming = false,
+        streamingMessageId = null,
+    )
+
+    private companion object {
+        const val ARG_CONVERSATION_ID = "conversationId"
+        const val PERSIST_INTERVAL_MS = 450L
+        const val STREAM_UI_INTERVAL_MS = 33L
+        const val MAX_ATTACHMENTS = 4
+        const val MAX_TOTAL_ATTACHMENT_BYTES = 12L * 1024 * 1024
     }
 }

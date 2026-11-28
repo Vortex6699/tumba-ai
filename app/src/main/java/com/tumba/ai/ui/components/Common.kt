@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -64,46 +65,90 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text = text.uppercase(),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        letterSpacing = 1.3.sp,
+        letterSpacing = 1.2.sp,
         modifier = modifier,
     )
 }
 
 /**
- * The brand mark: the TUMBA "T" with its orbit ring, rendered from the artwork asset.
- * Used for the logo, the assistant avatar and the empty state.
+ * The brand mark: a geometric silver "T" crossed by an orbital ring, on a black tile.
+ * Rendered as a vector so it stays crisp in the drawer, the header, the assistant avatar
+ * and the launcher icon.
  */
 @Composable
 fun TumbaMark(
     size: Dp = 40.dp,
     modifier: Modifier = Modifier,
+    tile: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(size * 0.26f)
-    Image(
-        painter = painterResource(R.drawable.tumba_mark),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
+    val icon = painterResource(R.drawable.ic_tumba_mark)
+    if (!tile) {
+        Image(
+            painter = icon,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = modifier.size(size),
+        )
+        return
+    }
+    val shape = RoundedCornerShape(size * 0.28f)
+    Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), shape),
-    )
+            .background(Color(0xFF0B0B0C))
+            .border(1.dp, Color.White.copy(alpha = 0.10f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = icon,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.size(size * 0.92f),
+        )
+    }
 }
 
 @Composable
 fun TumbaWordmark(modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        TumbaMark(size = 18.dp)
+        TumbaMark(size = 20.dp)
         Spacer(Modifier.width(9.dp))
         Text(
             text = "TUMBA",
             style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 3.2.sp,
+                letterSpacing = 3.4.sp,
             ),
             color = MaterialTheme.colorScheme.onSurface,
         )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = "AI",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 1.6.sp,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+}
+
+/** Small API / LOCAL provenance tag shown next to model names and assistant answers. */
+@Composable
+fun SourceBadge(local: Boolean, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(if (local) R.string.source_local else R.string.source_api),
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = 9.sp,
+            letterSpacing = 1.1.sp,
+        ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .clip(RoundedCornerShape(5.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(5.dp))
+            .padding(horizontal = 5.dp, vertical = 1.dp),
+    )
 }
 
 @Composable
@@ -237,18 +282,5 @@ fun EmptyState(
 
 @Composable
 fun Monogram(size: Dp = 28.dp) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(size),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = "T",
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-    }
+    TumbaMark(size = size)
 }
